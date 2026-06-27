@@ -29,16 +29,18 @@ try {
     $stmt_total->execute([':id' => $id]);
     $total_clicks = $stmt_total->fetchColumn();
 
+// ... kode query pdo kamu di atas tetap sama ...
+
 } catch (\PDOException $e) {
     die("Error: " . $e->getMessage());
 }
 
-// Format data ke array bersih PHP untuk JSON
-$browser_labels = array_column($browsers, 'browser');
-$browser_totals = array_map('intval', array_column($browsers, 'total'));
+// REVISI DI SINI: Berikan array kosong [] sebagai jaminan kalau databasemu belum ada klik
+$browser_labels = !empty($browsers) ? array_column($browsers, 'browser') : [];
+$browser_totals = !empty($browsers) ? array_map('intval', array_column($browsers, 'total')) : [];
 
-$os_labels = array_column($os_data, 'os');
-$os_totals = array_map('intval', array_column($os_data, 'total'));
+$os_labels = !empty($os_data) ? array_column($os_data, 'os') : [];
+$os_totals = !empty($os_data) ? array_map('intval', array_column($os_data, 'total')) : [];
 ?>
 
 <!DOCTYPE html>
@@ -155,12 +157,12 @@ $os_totals = array_map('intval', array_column($os_data, 'total'));
 </div>
 
 <script>
-// Parsing data secara aman dengan fallback array kosong bawaan JS
-const browserLabels = <?= json_encode($browser_labels) ?> || [];
-const browserData = <?= json_encode($browser_totals) ?> || [];
+// Format json_encode langsung mencetak array valid [] meskipun data kosong, jadi JS tidak crash!
+const browserLabels = <?= json_encode($browser_labels) ?>;
+const browserData = <?= json_encode($browser_totals) ?>;
 
-const osLabels = <?= json_encode($os_labels) ?> || [];
-const osData = <?= json_encode($os_totals) ?> || [];
+const osLabels = <?= json_encode($os_labels) ?>;
+const osData = <?= json_encode($os_totals) ?>;
 
 // --- LOGIKA CHART BROWSER ---
 const ctxBrowser = document.getElementById('browserChart').getContext('2d');
