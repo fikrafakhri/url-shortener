@@ -1,0 +1,8 @@
+RewriteEngine On
+
+# Jangan alihkan jika yang diakses adalah folder atau file asli (seperti index.php atau gambar)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Alihkan kode unik di URL menjadi parameter ke file redirect.php
+RewriteRule ^([a-zA-Z0-9]{5})$ redirect.php?code=$1 [L,QSA]
